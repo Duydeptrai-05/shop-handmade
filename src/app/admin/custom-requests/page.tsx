@@ -105,7 +105,7 @@ function shortDate(s: string) {
 /* ---------- Khối thao tác của một yêu cầu ---------- */
 function RequestActions({ req, onDone }: { req: Req; onDone: () => void }) {
   const [price, setPrice] = useState(
-    req.quotedPrice != null ? String(req.quotedPrice) : "",
+    req.quotedPrice != null ? String(Math.round(Number(req.quotedPrice))) : "",
   );
   const [note, setNote] = useState(req.adminNote ?? "");
   const [rejecting, setRejecting] = useState(false);
@@ -180,12 +180,22 @@ function RequestActions({ req, onDone }: { req: Req; onDone: () => void }) {
             {status === "quoted" ? "Báo lại giá (đ)" : "Giá báo cho khách (đ)"}
           </label>
           <input
-            inputMode="numeric"
-            value={price ? Number(price).toLocaleString("vi-VN") : ""}
-            onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))}
-            placeholder="Ví dụ 350.000"
+            value={price}
+            onChange={(e) =>
+              setPrice(
+                e.target.value
+                  .replace(/\D/g, "")
+                  .replace(/^0+/, "")
+                  .slice(0, 10),
+              )
+            }
+            maxLength={10}
+            placeholder="Ví dụ 350000"
             className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-moss"
           />
+          {price && (
+            <p className="text-xs text-ink/60">= {money(Number(price))}</p>
+          )}
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}

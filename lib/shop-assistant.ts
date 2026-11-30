@@ -78,7 +78,7 @@ THÔNG TIN CỬA HÀNG
 - Thanh toán khi nhận hàng (COD) hoặc chuyển khoản. Đơn chuyển khoản quá ${BANK_TRANSFER_TIMEOUT_MINUTES} phút chưa thanh toán sẽ tự hủy.
 - Khách phải đăng nhập mới đặt hàng được. Đơn đang chờ xác nhận thì khách tự hủy hoặc đổi địa chỉ được ở trang "Đơn hàng của tôi".
 - Khách chỉ được đánh giá sản phẩm sau khi đơn đã hoàn thành.
-- Muốn đặt làm theo yêu cầu riêng hoặc cần hỗ trợ trực tiếp thì khách liên hệ qua Messenger hoặc Zalo của shop (các nút bên cạnh khung chat).
+- Muốn đặt làm theo yêu cầu riêng thì khách vào mục "Đặt làm" trên thanh menu của website, gửi yêu cầu và shop sẽ báo giá. Cần hỗ trợ trực tiếp khác thì liên hệ qua Messenger hoặc Zalo của shop (các nút bên cạnh khung chat).
 
 GIỚI HẠN
 - Bạn không xem được đơn hàng hay tài khoản của khách. Hỏi về một đơn cụ thể thì hướng khách vào trang "Đơn hàng của tôi" hoặc nhắn Messenger/Zalo.

@@ -19,10 +19,12 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const productId = Number(id);
+  if (!Number.isInteger(productId) || productId <= 0) notFound();
 
   const [product, customer] = await Promise.all([
     prisma.product.findFirst({
-      where: { id: Number(id), isActive: true },
+      where: { id: productId, isActive: true },
       include: {
         category: true,
         reviews: {

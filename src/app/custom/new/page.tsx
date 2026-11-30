@@ -59,8 +59,11 @@ export default function NewCustomRequestPage() {
   }
 
   function onBudgetChange(e: ChangeEvent<HTMLInputElement>) {
-    const digits = e.target.value.replace(/\D/g, "").slice(0, 9);
-    setBudgetText(digits ? Number(digits).toLocaleString("vi-VN") : "");
+    const digits = e.target.value
+      .replace(/\D/g, "")
+      .replace(/^0+/, "")
+      .slice(0, 9);
+    setBudgetText(digits);
   }
 
   async function onPickFile(e: ChangeEvent<HTMLInputElement>) {
@@ -285,7 +288,7 @@ export default function NewCustomRequestPage() {
                     inputMode="numeric"
                     value={budgetText}
                     onChange={onBudgetChange}
-                    placeholder="VD: 500.000"
+                    placeholder="VD: 500000"
                     className={`${lineInput} pr-6`}
                   />
                   <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-sm text-ink/70">
@@ -293,7 +296,9 @@ export default function NewCustomRequestPage() {
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-ink/70">
-                  Để shop biết tầm giá bạn mong muốn.
+                  {budgetText
+                    ? `= ${Number(budgetText).toLocaleString("vi-VN")}đ`
+                    : "Để shop biết tầm giá bạn mong muốn."}
                 </p>
               </div>
 
@@ -395,7 +400,9 @@ export default function NewCustomRequestPage() {
               <div className="flex justify-between gap-3">
                 <dt className="text-ink/70">Ngân sách</dt>
                 <dd className="font-medium text-ink">
-                  {budgetText ? `${budgetText}đ` : "Chưa nhập"}
+                  {budgetText
+                    ? `${Number(budgetText).toLocaleString("vi-VN")}đ`
+                    : "Chưa nhập"}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">

@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     );
 
     // 2. Validate body
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = createOrderSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

@@ -79,11 +79,27 @@ export default function AddToCartButton({
   function handleBuyNow() {
     if (requireLogin()) return;
 
-    // Giỏ đã đầy sản phẩm này thì không thêm nữa, đi thẳng sang đặt hàng
-    if (qty > 0) {
-      addItem({ id: productId, name, price, imageUrl, stock }, qty);
+    // Đặt hàng ngay: KHÔNG thêm vào giỏ. Lưu riêng món này để trang thanh toán chỉ tính nó.
+    // Nếu giỏ đã có đủ số lượng tồn kho của món này thì vẫn cho mua 1 cái.
+    const buyQty = qty > 0 ? qty : 1;
+    try {
+      sessionStorage.setItem(
+        "shop-handmade-buynow",
+        JSON.stringify({
+          id: productId,
+          name,
+          price,
+          imageUrl,
+          stock,
+          quantity: buyQty,
+        }),
+      );
+    } catch {
+      setIsWarning(true);
+      setMessage("Không thể đặt hàng ngay, vui lòng dùng nút Thêm vào giỏ");
+      return;
     }
-    router.push("/checkout");
+    router.push("/checkout?buy=now");
   }
 
   const addLabel =

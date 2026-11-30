@@ -6,7 +6,8 @@ import { animate, motion } from "motion/react";
 type Range = "today" | "7d" | "30d" | "month";
 
 type Stats = {
-  range: Range;
+  range: Range | "custom";
+  month: string | null;
   summary: {
     revenue: number;
     totalOrders: number;
@@ -60,12 +61,17 @@ function AnimatedNumber({
 
 export default function AdminDashboardPage() {
   const [range, setRange] = useState<Range>("7d");
+  const [month, setMonth] = useState("");
   const [data, setData] = useState<Stats | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/admin/stats?range=${range}`)
+    fetch(
+      month
+        ? `/api/admin/stats?month=${month}`
+        : `/api/admin/stats?range=${range}`,
+    )
       .then(async (res) => {
         if (res.status === 401) {
           window.location.href = "/admin/login?next=/admin";
@@ -86,10 +92,31 @@ export default function AdminDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [range]);
+  }, [range, month]);
 
   // Đang tải khi chưa có dữ liệu hoặc dữ liệu đang hiện là của kỳ khác
-  const loading = !data || data.range !== range;
+  const loading =
+    !data ||
+    (month
+      ? data.month !== month
+      : (data.month ?? null) !== null || data.range !== range);
+
+  // 12 tháng gần nhất, tính từ tháng trước (giờ VN)
+  const monthOptions = (() => {
+    const vnNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    const list: { value: string; label: string }[] = [];
+    for (let i = 1; i <= 12; i++) {
+      const d = new Date(
+        Date.UTC(vnNow.getUTCFullYear(), vnNow.getUTCMonth() - i, 1),
+      );
+      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+      list.push({
+        value: `${d.getUTCFullYear()}-${mm}`,
+        label: `Tháng ${mm}/${d.getUTCFullYear()}`,
+      });
+    }
+    return list;
+  })();
 
   const cards = data
     ? [
@@ -152,21 +179,43 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex gap-1 rounded-full bg-card p-1 shadow-sm">
-          {RANGES.map((r) => (
-            <button
-              key={r.value}
-              onClick={() => setRange(r.value)}
-              className={
-                "rounded-full px-4 py-1.5 text-sm font-medium transition " +
-                (range === r.value
-                  ? "bg-ink text-paper shadow"
-                  : "text-ink/70 hover:bg-ink/5")
-              }
-            >
-              {r.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1 rounded-full bg-card p-1 shadow-sm">
+            {RANGES.map((r) => (
+              <button
+                key={r.value}
+                onClick={() => {
+                  setMonth("");
+                  setRange(r.value);
+                }}
+                className={
+                  "rounded-full px-4 py-1.5 text-sm font-medium transition " +
+                  (!month && range === r.value
+                    ? "bg-ink text-paper shadow"
+                    : "text-ink/70 hover:bg-ink/5")
+                }
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            aria-label="Xem doanh thu của tháng trước"
+            className={
+              "rounded-full px-4 py-2 text-sm font-medium shadow-sm outline-none transition " +
+              (month ? "bg-ink text-paper" : "bg-card text-ink/70")
+            }
+          >
+            <option value="">Tháng trước đó…</option>
+            {monthOptions.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
+              </option>
+            ))}
+          </select>
         </div>
       </motion.div>
 

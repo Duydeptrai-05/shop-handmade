@@ -4,8 +4,13 @@ import { prisma } from "../../../../../lib/prisma";
 import { getAuthPayload } from "../../../../../lib/auth";
 
 // /api/admin/stats?range=today | 7d | 30d | month
+// hoặc /api/admin/stats?month=YYYY-MM để xem một tháng bất kỳ (kể cả tháng trước)
 const querySchema = z.object({
   range: z.enum(["today", "7d", "30d", "month"]).default("7d"),
+  month: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .optional(),
 });
 
 // Kho dưới mức này thì cảnh báo sắp hết
@@ -40,6 +45,7 @@ export async function GET(request: NextRequest) {
 
     const parsed = querySchema.safeParse({
       range: request.nextUrl.searchParams.get("range") ?? undefined,
+      month: request.nextUrl.searchParams.get("month") ?? undefined,
     });
     if (!parsed.success) {
       return NextResponse.json(
@@ -47,13 +53,28 @@ export async function GET(request: NextRequest) {
         { status: 400 },
       );
     }
-    const { range } = parsed.data;
+    const { range, month } = parsed.data;
 
     // Xác định mốc bắt đầu của kỳ thống kê
     const now = new Date();
     const todayStart = startOfVnDay(now);
     let start: Date;
-    if (range === "today") {
+    let end: Date | null = null; // null nghĩa là tính đến hiện tại
+    if (month) {
+      // Một tháng cụ thể (giờ VN): từ ngày 1 đến hết tháng
+      if (month > vnDateKey(now).slice(0, 7)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Không thể xem thống kê của tháng chưa tới",
+          },
+          { status: 400 },
+        );
+      }
+      const [y, m] = month.split("-").map(Number);
+      start = new Date(Date.UTC(y, m - 1, 1) - VN_OFFSET_MS);
+      end = new Date(Date.UTC(y, m, 1) - VN_OFFSET_MS);
+    } else if (range === "today") {
       start = todayStart;
     } else if (range === "7d") {
       start = new Date(todayStart.getTime() - 6 * DAY_MS);
@@ -69,13 +90,17 @@ export async function GET(request: NextRequest) {
 
     // Tất cả đơn tạo trong kỳ
     const orders = await prisma.order.findMany({
-      where: { createdAt: { gte: start } },
+      where: { createdAt: end ? { gte: start, lt: end } : { gte: start } },
       include: { orderItems: { include: { product: true } } },
     });
 
     // Tạo sẵn từng ngày trong kỳ (kể cả ngày không có đơn) để biểu đồ liền mạch
+    // Ngày cuối của kỳ: với tháng đã qua là ngày cuối tháng; không vượt quá hôm nay
+    const lastDayStart = end
+      ? new Date(Math.min(end.getTime() - DAY_MS, todayStart.getTime()))
+      : todayStart;
     const dayCount =
-      Math.round((todayStart.getTime() - start.getTime()) / DAY_MS) + 1;
+      Math.round((lastDayStart.getTime() - start.getTime()) / DAY_MS) + 1;
     const daily = new Map<
       string,
       { date: string; revenue: number; orders: number; completed: number }
@@ -152,7 +177,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: {
-        range,
+        range: month ? "custom" : range,
+        month: month ?? null,
         summary: {
           revenue,
           totalOrders: orders.length,

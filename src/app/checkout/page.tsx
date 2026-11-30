@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useCart } from "../../../lib/cart-context";
+import { useCart, type CartItem } from "../../../lib/cart-context";
 import { formatVND } from "../../../lib/format";
 import { SHIPPING_FEE } from "../../../lib/shipping"; // VOUCHER
 import {
   createOrderSchema,
   type PaymentMethodValue,
 } from "../../../lib/validation/order";
+
+// Khóa lưu món của chế độ "Đặt hàng ngay" (dùng chung với AddToCartButton)
+const BUY_NOW_KEY = "shop-handmade-buynow";
 
 type FieldName =
   | "customerName"
@@ -554,7 +557,20 @@ function VoucherTickets({
 }
 
 export default function CheckoutPage() {
-  const { items, clearCart, totalItems, totalPrice } = useCart();
+  const {
+    items: cartItems,
+    clearCart,
+    totalItems: cartTotalItems,
+    totalPrice: cartTotalPrice,
+  } = useCart();
+
+  // Chế độ "Đặt hàng ngay": chỉ tính đúng món vừa chọn, không đụng tới giỏ
+  const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(null);
+  const items = buyNowItem ? [buyNowItem] : cartItems;
+  const totalItems = buyNowItem ? buyNowItem.quantity : cartTotalItems;
+  const totalPrice = buyNowItem
+    ? buyNowItem.price * buyNowItem.quantity
+    : cartTotalPrice;
 
   const [mounted, setMounted] = useState(false);
   const [customerName, setCustomerName] = useState("");
@@ -575,6 +591,22 @@ export default function CheckoutPage() {
   const [orderTotal, setOrderTotal] = useState(0);
 
   useEffect(() => {
+    // Có ?buy=now và có món đã lưu thì vào chế độ "Đặt hàng ngay"
+    try {
+      const isBuyNow =
+        new URLSearchParams(window.location.search).get("buy") === "now";
+      if (isBuyNow) {
+        const raw = sessionStorage.getItem(BUY_NOW_KEY);
+        if (raw) {
+          const it = JSON.parse(raw) as CartItem;
+          if (it && typeof it.id === "number" && it.quantity > 0) {
+            setBuyNowItem(it);
+          }
+        }
+      }
+    } catch {
+      // Không đọc được thì dùng giỏ hàng như bình thường
+    }
     setMounted(true);
   }, []);
 
@@ -777,7 +809,16 @@ export default function CheckoutPage() {
             Number(json.data.shippingDiscount ?? 0),
         );
         setOrderId(json.data.id);
-        clearCart();
+        if (buyNowItem) {
+          // Đặt hàng ngay: giỏ giữ nguyên, chỉ xóa món đã mua
+          try {
+            sessionStorage.removeItem(BUY_NOW_KEY);
+          } catch {
+            // bỏ qua
+          }
+        } else {
+          clearCart();
+        }
         return;
       }
 
