@@ -57,3 +57,12 @@ next-env.d.ts
 
 # Environment variables
 .env
+
+# Công cụ AI, không thuộc dự án
+.agents/
+.claude/
+.cursor/
+.devin/
+.windsurf/
+repomix-output.xml
+skills-lock.json
