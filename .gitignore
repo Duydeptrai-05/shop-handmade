@@ -66,3 +66,13 @@ next-env.d.ts
 .windsurf/
 repomix-output.xml
 skills-lock.json
+# Tool config and temp files
+.agents/
+.claude/
+.cursor/
+.devin/
+.windsurf/
+skills-lock.json
+repomix-output.xml
+tsconfig.tsbuildinfo
+api.txt

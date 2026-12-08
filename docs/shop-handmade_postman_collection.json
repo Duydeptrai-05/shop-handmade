@@ -2331,8 +2331,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Mã trạng thái thuộc [400]\", function () {",
-                  "  pm.expect([400]).to.include(pm.response.code);",
+                  "pm.test(\"Mã trạng thái thuộc [400, 503]\", function () {",
+                  "  pm.expect([400, 503]).to.include(pm.response.code);",
                   "});"
                 ]
               }
@@ -2365,7 +2365,7 @@
                 "assistant"
               ]
             },
-            "description": "\n\nĐịnh dạng phản hồi thống nhất: thành công `{ \"success\": true, \"data\": ... }`, thất bại `{ \"success\": false, \"message\": \"...\" }`."
+            "description": "\n\nĐịnh dạng phản hồi thống nhất: thành công `{ \"success\": true, \"data\": ... }`, thất bại `{ \"success\": false, \"message\": \"...\" }`.\n\nGhi chú: khi chưa điền GEMINI_API_KEY trong .env, API trả 503 (trợ lý chưa được cấu hình) nên test chấp nhận cả 400 và 503."
           },
           "response": []
         }

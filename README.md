@@ -46,6 +46,8 @@ Website bán đồ handmade (nến thơm, trang sức, quà tặng và phụ ki�
 
 Yêu cầu: Node.js, MariaDB 11.x đang chạy trên máy.
 
+**Lưu ý:** mọi lệnh bên dưới phải chạy trong thư mục dự án `shop-handmade` (thư mục có file `package.json`). Chạy `npx prisma` ở thư mục khác sẽ tải nhầm phiên bản Prisma và báo lỗi.
+
 1. Tải mã nguồn và cài thư viện:
 
    ```bash
@@ -63,7 +65,7 @@ Yêu cầu: Node.js, MariaDB 11.x đang chạy trên máy.
    Trên PowerShell dùng `Copy-Item .env.example .env`.
 
    Mở `.env` và điền tối thiểu 3 nhóm biến sau (xem ghi chú trong chính file `.env.example`):
-   - `DATABASE_URL`: chuỗi kết nối MariaDB, thay `USER` và `PASSWORD` bằng tài khoản MariaDB của bạn.
+   - `DATABASE_URL`: chuỗi kết nối MariaDB. Chỉ sửa tên đăng nhập và mật khẩu, giữ nguyên phần còn lại. Ví dụ: `mysql://root:matkhau@localhost:3306/shop_handmade_db`
    - `JWT_SECRET`: một chuỗi ngẫu nhiên dài, dùng để ký đăng nhập.
    - `NEXT_PUBLIC_BANK_*`: thông tin tài khoản nhận tiền, dùng để tạo mã QR chuyển khoản.
 
@@ -106,7 +108,8 @@ Yêu cầu: Node.js, MariaDB 11.x đang chạy trên máy.
 **Lỗi thường gặp**
 
 - Seed báo "Thiếu DATABASE_URL": chưa tạo file `.env` hoặc chưa điền `DATABASE_URL`.
-- Không kết nối được database: kiểm tra MariaDB đang chạy, tài khoản, mật khẩu và tên database trong `DATABASE_URL`.
+- Không kết nối được database: kiểm tra MariaDB đang chạy, rồi xem lại `DATABASE_URL`. Hai lỗi hay gặp là còn nguyên chữ `USER` và `PASSWORD` của file mẫu chưa đổi, hoặc bị lặp `mysql://` hai lần.
+- Báo lỗi `prisma generate is a Prisma 7 command and is not available in Prisma 8`: đang đứng sai thư mục. Chạy `cd shop-handmade` rồi chạy lại.
 - Seed báo không tìm thấy `generated/prisma/client`: chưa chạy `npx prisma generate --config prisma7.config.ts` ở bước 4.
 
 ## Biến môi trường
@@ -148,11 +151,13 @@ docs/               tài liệu API (Postman collection)
 
 Thư mục `lib/` nằm ở gốc project, ngang hàng `src/`. Project không dùng alias `@/`, mọi import dùng đường dẫn tương đối.
 
-## Tài liệu API
+## Tài liệu API và kiểm thử
 
 File Postman collection nằm ở `docs/shop-handmade_postman_collection.json` (104 request, chia thành 16 thư mục).
 
 Cách dùng: mở Postman, chọn Import, chọn file này. Để chạy cả bộ kiểm thử, dùng Collection Runner và chạy theo thứ tự thư mục từ 1 đến 16.
+
+Hai request tải ảnh (Tải ảnh tham khảo, Tải ảnh sản phẩm) cần chép một ảnh vào thư mục làm việc của Postman (Settings, General, Working directory), rồi chọn lại ảnh ở trường `file` trước khi chạy.
 
 Lưu ý: bộ kiểm thử làm thay đổi tồn kho và đơn hàng trong database, nên chạy trên database mới vừa seed.
 
