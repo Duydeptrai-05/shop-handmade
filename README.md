@@ -44,7 +44,7 @@ Website bán đồ handmade (nến thơm, trang sức, quà tặng và phụ ki�
 
 ## Cài đặt và chạy
 
-Yêu cầu: Node.js, MariaDB 11.x đang chạy trên máy.
+Yêu cầu: Node.js 20 trở lên (kèm npm) và MariaDB 11.8 đang chạy trên máy.
 
 **Lưu ý:** mọi lệnh bên dưới phải chạy trong thư mục dự án `shop-handmade` (thư mục có file `package.json`). Chạy `npx prisma` ở thư mục khác sẽ tải nhầm phiên bản Prisma và báo lỗi.
 
@@ -66,7 +66,7 @@ Yêu cầu: Node.js, MariaDB 11.x đang chạy trên máy.
 
    Mở `.env` và điền tối thiểu 3 nhóm biến sau (xem ghi chú trong chính file `.env.example`):
    - `DATABASE_URL`: chuỗi kết nối MariaDB. Chỉ sửa tên đăng nhập và mật khẩu, giữ nguyên phần còn lại. Ví dụ: `mysql://root:matkhau@localhost:3306/shop_handmade_db`
-   - `JWT_SECRET`: một chuỗi ngẫu nhiên dài, dùng để ký đăng nhập.
+   - `JWT_SECRET`: một chuỗi ngẫu nhiên dài từ 32 ký tự trở lên, dùng để ký đăng nhập.
    - `NEXT_PUBLIC_BANK_*`: thông tin tài khoản nhận tiền, dùng để tạo mã QR chuyển khoản.
 
    Các biến còn lại là tùy chọn (xem mục "Biến môi trường" bên dưới).
